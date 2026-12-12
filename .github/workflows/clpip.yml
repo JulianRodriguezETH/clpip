@@ -1,26 +1,26 @@
 name: clpip (JWT verification)
 
-# Fails the build if your verifier accepts any malicious token.
-# Adjust the verifier command and key paths to your project.
-
 on:
   push:
   pull_request:
 
 jobs:
-  jwt-negative-tests:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install clpip
-        run: pip install -e .
-      - name: Negative battery against the verifier
+      - name: Install clpip with dev deps
+        run: pip install -e ".[dev]"
+      - name: Unit tests
+        run: pytest -q
+      - name: Self-demo - the battery must find nothing against the safe verifier
         run: |
+          python examples/integration/setup_keys.py
           clpip run \
-            --sample @ci/token.txt \
-            --pubkey ci/public.pem \
-            --privkey ci/private.pem \
-            -- python3 ci/my_verifier.py
+            --sample @/tmp/jwtdemo_sample.txt \
+            --pubkey /tmp/jwtdemo_pub.pem \
+            --privkey /tmp/jwtdemo_priv.pem \
+            -- python3 examples/verifier_safe.py
