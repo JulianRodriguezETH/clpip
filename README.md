@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/pip-3d.gif" alt="Pip, the clpip mascot (3D)" width="260"></p>
+
 # clpip
 
 <img src="assets/pip.png" alt="Pip, the clpip mascot" width="140" align="right">
