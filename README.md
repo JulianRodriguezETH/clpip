@@ -1,8 +1,7 @@
-<p align="center"><img src="assets/pip-3d.gif" alt="Pip, the clpip mascot (3D)" width="260"></p>
+<p align="center"><img src="assets/pip-3d.webp" alt="Pip, the clpip mascot (3D)" width="300"></p>
 
 # clpip
 
-<img src="assets/pip.png" alt="Pip, the clpip mascot" width="140" align="right">
 
 A **negative** test battery for JWT verifiers. You give it your public key (or
 JWKS) and a valid sample token; clpip generates tokens your code **must reject**
