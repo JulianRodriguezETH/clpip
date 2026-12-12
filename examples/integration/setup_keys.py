@@ -1,7 +1,7 @@
-"""Genera claves y un token de ejemplo para los demos, en /tmp.
+"""Generate keys and a sample token for the demos, in /tmp.
 
-Crea: /tmp/jwtdemo_priv.pem, /tmp/jwtdemo_pub.pem, /tmp/jwtdemo_sample.txt
-El token de ejemplo es un RS256 valido firmado con esa clave.
+Creates: /tmp/jwtdemo_priv.pem, /tmp/jwtdemo_pub.pem, /tmp/jwtdemo_sample.txt
+The sample token is a valid RS256 signed with that key.
 """
 
 from cryptography.hazmat.primitives import serialization
@@ -20,8 +20,8 @@ pub = key.public_key().public_bytes(
 open("/tmp/jwtdemo_priv.pem", "wb").write(priv)
 open("/tmp/jwtdemo_pub.pem", "wb").write(pub)
 
-import jwt  # pyjwt, solo para fabricar el token valido de ejemplo
+import jwt  # pyjwt, only to produce the valid sample token
 
 token = jwt.encode({"sub": "julian", "role": "user"}, priv, algorithm="RS256")
 open("/tmp/jwtdemo_sample.txt", "w").write(token)
-print("Listo: /tmp/jwtdemo_priv.pem, /tmp/jwtdemo_pub.pem, /tmp/jwtdemo_sample.txt")
+print("Done: /tmp/jwtdemo_priv.pem, /tmp/jwtdemo_pub.pem, /tmp/jwtdemo_sample.txt")

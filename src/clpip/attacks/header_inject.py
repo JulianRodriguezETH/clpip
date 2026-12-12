@@ -1,16 +1,16 @@
-"""Ataque: inyeccion en cabeceras que eligen la clave (kid, jwk, jku, x5u).
+"""Attack: injection in the headers that pick the key (kid, jwk, jku, x5u).
 
-Estas cabeceras le dicen al verificador QUE clave usar. Si confia en ellas sin
-restriccion, un atacante le hace usar una clave que controla:
+These headers tell the verifier WHICH key to use. If it trusts them without
+restriction, an attacker makes it use a key they control:
 
-  - kid: apunta a un archivo predecible (p.ej. /dev/null -> clave vacia) o
-    inyecta SQL para que la consulta de la clave devuelva lo que el quiere.
-  - jwk: incrusta su propia clave publica en el propio token.
-  - jku / x5u: apunta a una URL suya con su clave.
+  - kid: points to a predictable file (e.g. /dev/null -> empty key) or injects
+    SQL so the key lookup returns what the attacker wants.
+  - jwk: embeds the attacker's own public key inside the token itself.
+  - jku / x5u: points to an attacker URL holding their key.
 
-clpip genera un token firmado con una clave de ATACANTE (efimera, generada al
-vuelo) o con clave vacia, segun el caso, para comprobar que tu verificador
-ignora estas cabeceras y lo rechaza. No necesita entradas del usuario.
+clpip builds a token signed with an ATTACKER key (ephemeral, generated on the
+fly) or with an empty key, depending on the case, to check that your verifier
+ignores these headers and rejects it. It needs no user input.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from ..token import b64url_encode, encode_segment, hmac_sign
 from ..signing import from_private_key
 from .base import Case, Context, register
 
-_ATTACKER_URL = "https://atacante.example/jwks.json"
+_ATTACKER_URL = "https://attacker.example/jwks.json"
 
 _KID_PAYLOADS = {
     "path_traversal": "../../../../../../dev/null",
@@ -49,7 +49,7 @@ def _attacker_keypair():
 def generate(ctx: Context) -> list[Case]:
     cases: list[Case] = []
 
-    # --- kid: rutas y SQL. Modela /dev/null firmando con clave vacia. ---
+    # --- kid: paths and SQL. Models /dev/null by signing with an empty key. ---
     for label, value in _KID_PAYLOADS.items():
         header = {"alg": "HS256", "typ": "JWT", "kid": value}
         token = hmac_sign(header, ctx.sample.payload, b"", "HS256")
@@ -57,10 +57,10 @@ def generate(ctx: Context) -> list[Case]:
             category="header_inject",
             name=f"header_inject/kid_{label}",
             token=token,
-            description=f"kid malicioso ({label}) con clave vacia",
+            description=f"malicious kid ({label}) with an empty key",
         ))
 
-    # --- jwk / jku / x5u: todas firmadas con una clave de atacante efimera. ---
+    # --- jwk / jku / x5u: all signed with an ephemeral attacker key. ---
     priv_pem, jwk = _attacker_keypair()
     sign = from_private_key(priv_pem, "RS256")
 
@@ -68,19 +68,19 @@ def generate(ctx: Context) -> list[Case]:
         category="header_inject",
         name="header_inject/embedded_jwk",
         token=sign({"typ": "JWT", "jwk": jwk}, ctx.sample.payload),
-        description="clave publica del atacante incrustada en el header jwk",
+        description="attacker public key embedded in the jwk header",
     ))
     cases.append(Case(
         category="header_inject",
         name="header_inject/jku_url",
-        token=sign({"typ": "JWT", "kid": "atacante", "jku": _ATTACKER_URL}, ctx.sample.payload),
-        description="jku apuntando a un JWKS del atacante",
+        token=sign({"typ": "JWT", "kid": "attacker", "jku": _ATTACKER_URL}, ctx.sample.payload),
+        description="jku pointing to an attacker JWKS",
     ))
     cases.append(Case(
         category="header_inject",
         name="header_inject/x5u_url",
-        token=sign({"typ": "JWT", "kid": "atacante", "x5u": _ATTACKER_URL}, ctx.sample.payload),
-        description="x5u apuntando a un certificado del atacante",
+        token=sign({"typ": "JWT", "kid": "attacker", "x5u": _ATTACKER_URL}, ctx.sample.payload),
+        description="x5u pointing to an attacker certificate",
     ))
 
     return cases

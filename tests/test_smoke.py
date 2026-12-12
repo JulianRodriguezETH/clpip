@@ -1,4 +1,4 @@
-"""Pruebas de humo del esqueleto."""
+"""Smoke tests for the skeleton."""
 
 import base64
 import json
@@ -25,7 +25,7 @@ def test_alg_none_generates_case_variants():
     cases = attacks.generate(ctx, ["alg_none"])
     assert cases
     algs = {parse(c.token).header["alg"] for c in cases}
-    assert "none" in algs and "NONE" in algs  # cubre variantes de mayusculas
+    assert "none" in algs and "NONE" in algs  # covers case variants
 
 
 def test_alg_confusion_needs_pubkey():
@@ -49,6 +49,6 @@ def test_http_own_host_guard():
     from clpip.cli import _is_own_host
     assert _is_own_host("http://127.0.0.1:8080/x")
     assert _is_own_host("http://localhost/x")
-    assert _is_own_host("https://api.miapp.example/x")
+    assert _is_own_host("https://api.myapp.example/x")
     assert _is_own_host("http://10.0.0.5/x")
-    assert not _is_own_host("https://api.servicio-ajeno.com/x")
+    assert not _is_own_host("https://api.foreign-service.com/x")

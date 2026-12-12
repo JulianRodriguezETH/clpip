@@ -1,10 +1,10 @@
-"""Ataque: tipo JSON erroneo en claims temporales (CVE-2026-25537).
+"""Attack: wrong JSON type in time claims (CVE-2026-25537).
 
-Cuando exp o nbf llegan con un tipo equivocado (texto en vez de numero), algunas
-librerias marcan el claim como 'no parseable' y lo tratan como 'ausente',
-saltandose la comprobacion. clpip firma tokens VALIDOS con exp/nbf de tipo
-erroneo y valor que deberia bloquear el acceso, para ver si tu verificador los
-rechaza de todos modos. Requiere firmante (--secret o --privkey).
+When exp or nbf arrive with the wrong type (text instead of number), some
+libraries mark the claim as 'unparseable' and treat it as 'absent', skipping the
+check. clpip signs VALID tokens with wrong-typed exp/nbf whose value should block
+access, to see whether your verifier rejects them anyway. Requires a signer
+(--secret or --privkey).
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ def generate(ctx: Context) -> list[Case]:
     base = dict(ctx.sample.payload)
     cases: list[Case] = []
 
-    # exp expirado, pero con tipo erroneo: deberia rechazarse igual.
+    # expired exp, but wrong-typed: it should be rejected anyway.
     exp_variants = {
         "string": str(now - 3600),
         "null": None,
@@ -38,11 +38,11 @@ def generate(ctx: Context) -> list[Case]:
             category="claim_types",
             name=f"claim_types/exp_{label}",
             token=token,
-            description=f"exp caducado con tipo {label} (debe rechazarse)",
+            description=f"expired exp with type {label} (must be rejected)",
             cve="CVE-2026-25537",
         ))
 
-    # nbf en el futuro (aun no valido), con tipo erroneo.
+    # nbf in the future (not yet valid), wrong-typed.
     nbf_variants = {"string": str(now + 3600), "null": None}
     for label, value in nbf_variants.items():
         payload = dict(base)
@@ -53,7 +53,7 @@ def generate(ctx: Context) -> list[Case]:
             category="claim_types",
             name=f"claim_types/nbf_{label}",
             token=token,
-            description=f"nbf futuro con tipo {label} (debe rechazarse)",
+            description=f"future nbf with type {label} (must be rejected)",
             cve="CVE-2026-25537",
         ))
     return cases

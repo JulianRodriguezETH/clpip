@@ -1,8 +1,8 @@
-"""Ataque: clave HMAC de longitud cero.
+"""Attack: zero-length HMAC key.
 
-Algunas librerias, ante un JWK como {"kty":"oct","k":""}, terminan verificando
-con una clave vacia. clpip firma con HMAC y clave de longitud cero para
-comprobar que TU verificador no acepta eso. No necesita secreto real.
+Some libraries, given a JWK like {"kty":"oct","k":""}, end up verifying with an
+empty key. clpip signs with HMAC and a zero-length key to check that YOUR
+verifier does not accept that. It needs no real secret.
 """
 
 from __future__ import annotations
@@ -21,6 +21,6 @@ def generate(ctx: Context) -> list[Case]:
             category="empty_key",
             name=f"empty_key/{alg}",
             token=token,
-            description=f"HMAC {alg} firmado con clave de longitud cero",
+            description=f"HMAC {alg} signed with a zero-length key",
         ))
     return cases

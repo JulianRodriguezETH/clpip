@@ -1,21 +1,21 @@
-# Política de seguridad
+# Security policy
 
-## Reportar una vulnerabilidad
+## Reporting a vulnerability
 
-Si encuentras un fallo de seguridad en clpip, no abras un issue público. Escribe
-en privado a través de los **GitHub Security Advisories** del repositorio
-(pestaña *Security* → *Report a vulnerability*) o por mensaje directo a
+If you find a security flaw in clpip, do not open a public issue. Report it
+privately through the repository's **GitHub Security Advisories** (the *Security*
+tab → *Report a vulnerability*) or by direct message to
 [@julian9eth](https://x.com/julian9eth).
 
-Incluye, si puedes: versión de clpip, pasos para reproducir y el impacto que ves.
-Procuro responder en pocos días.
+Include, if you can: the clpip version, steps to reproduce and the impact you
+see. I aim to respond within a few days.
 
-## Alcance y uso responsable
+## Scope and responsible use
 
-clpip genera tokens malformados y honeytokens con fines **defensivos**: probar tu
-propio verificador y detectar intrusiones en tus sistemas. Úsalo solo contra
-sistemas que te pertenezcan o para los que tengas permiso explícito por escrito.
-El modo HTTP rechaza por defecto hosts que no sean tuyos justamente por eso.
+clpip generates malformed tokens and honeytokens for **defensive** purposes:
+testing your own verifier and detecting intrusions in your systems. Use it only
+against systems you own or have explicit written permission for. HTTP mode
+rejects non-owned hosts by default for exactly this reason.
 
-El uso de esta herramienta contra sistemas de terceros sin autorización puede ser
-ilegal y no está respaldado por el proyecto.
+Using this tool against third-party systems without authorization may be illegal
+and is not endorsed by the project.

@@ -1,16 +1,16 @@
-"""Verificador realista pero descuidado, para la prueba de integracion.
+"""Realistic but sloppy verifier, for the integration test.
 
-Patron comun en codigo de produccion: acepta tanto RS256 como HS256 con la misma
-clave y no comprueba exp ni aud. Sobre PyJWT 2.12.1 este patron es vulnerable a
-la confusion de algoritmo (CVE-2026-48526); sobre 2.13.0+ esa parte esta
-corregida. clpip corre igual contra ambas versiones y reporta la diferencia.
+Common pattern in production code: it accepts both RS256 and HS256 with the same
+key and does not check exp or aud. On PyJWT 2.12.1 this pattern is vulnerable to
+algorithm confusion (CVE-2026-48526); on 2.13.0+ that part is fixed. clpip runs
+the same way against both versions and reports the difference.
 
-Lee un token de stdin; sale 0 si lo ACEPTA, 1 si lo rechaza.
+Reads a token from stdin; exits 0 if it ACCEPTS it, 1 if it rejects it.
 """
 
 import sys
 
-import jwt  # la version depende del interprete que lo ejecute
+import jwt  # the version depends on the interpreter that runs it
 
 PUB_PEM = open("/tmp/jwtdemo_pub.pem", "rb").read()
 
@@ -21,7 +21,7 @@ def main() -> int:
         jwt.decode(
             token,
             PUB_PEM,
-            algorithms=["RS256", "HS256"],   # mezclar asimetrico + HMAC es el error
+            algorithms=["RS256", "HS256"],   # mixing asymmetric + HMAC is the bug
             options={"verify_exp": False, "verify_aud": False},
         )
         return 0

@@ -1,4 +1,4 @@
-"""Pruebas de los honeytokens."""
+"""Honeytoken tests."""
 
 from clpip import honey
 from clpip.token import hmac_sign, parse
@@ -16,7 +16,7 @@ def test_wrong_trap_key_is_not_detected():
 
 
 def test_real_token_is_not_a_honeytoken():
-    # Un token firmado con la clave trampa pero SIN el marcador no cuenta.
+    # A token signed with the trap key but WITHOUT the marker does not count.
     key = honey.new_trap_key()
     token = hmac_sign({"alg": "HS256", "typ": "JWT"}, {"sub": "x"}, key.encode(), "HS256")
     assert honey.is_honeytoken(token, key) is None
@@ -32,4 +32,4 @@ def test_template_customizes_visible_claims():
 
 
 def test_garbage_input_is_safe():
-    assert honey.is_honeytoken("no-es-un-jwt", honey.new_trap_key()) is None
+    assert honey.is_honeytoken("not-a-jwt", honey.new_trap_key()) is None

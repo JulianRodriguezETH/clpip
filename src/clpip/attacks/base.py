@@ -1,4 +1,4 @@
-"""Tipos base para los ataques y el registro de generadores."""
+"""Base types for the attacks and the generator registry."""
 
 from __future__ import annotations
 
@@ -10,27 +10,27 @@ from ..token import Token
 
 @dataclass(frozen=True)
 class Case:
-    """Un token que el verificador DEBE rechazar.
+    """A token the verifier MUST reject.
 
-    Si el verificador lo acepta, es un hallazgo (fallo de seguridad).
+    If the verifier accepts it, that is a finding (a security flaw).
     """
 
-    category: str          # p.ej. "alg_none"
-    name: str              # identificador unico del caso, p.ej. "alg_none/upper_NONE"
-    token: str             # el JWS compacto a probar
-    description: str       # que comprueba, en una linea
-    cve: str = ""          # CVE de referencia, si aplica
+    category: str          # e.g. "alg_none"
+    name: str              # unique case id, e.g. "alg_none/upper_NONE"
+    token: str             # the compact JWS to test
+    description: str       # what it checks, in one line
+    cve: str = ""          # reference CVE, if any
 
 
 @dataclass
 class Context:
-    """Lo que un ataque necesita para generar sus casos.
+    """What an attack needs to generate its cases.
 
-    `sample` es un token valido de ejemplo (para copiar claims y estructura).
-    `public_key_pem` es la clave publica del verificador, si se conoce; varios
-    ataques de confusion de algoritmo la necesitan.
-    `sign` firma un (header, payload) con firma valida; las baterias de claims
-    lo necesitan y se omiten si no se aporta.
+    `sample` is a valid sample token (to copy claims and structure).
+    `public_key_pem` is the verifier's public key, if known; several
+    algorithm-confusion attacks need it.
+    `sign` signs a (header, payload) with a valid signature; the claim batteries
+    need it and skip themselves if it is not provided.
     """
 
     sample: Token
@@ -38,7 +38,7 @@ class Context:
     sign: "Callable[[dict, dict], str] | None" = None
 
 
-# Cada generador recibe un Context y devuelve sus casos.
+# Each generator takes a Context and returns its cases.
 Generator = Callable[[Context], list[Case]]
 
 _REGISTRY: dict[str, Generator] = {}
@@ -47,7 +47,7 @@ _REGISTRY: dict[str, Generator] = {}
 def register(category: str) -> Callable[[Generator], Generator]:
     def deco(fn: Generator) -> Generator:
         if category in _REGISTRY:
-            raise ValueError(f"categoria duplicada: {category}")
+            raise ValueError(f"duplicate category: {category}")
         _REGISTRY[category] = fn
         return fn
     return deco

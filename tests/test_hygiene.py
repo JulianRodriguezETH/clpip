@@ -1,4 +1,4 @@
-"""Pruebas del escaner de higiene y de la rotacion de honeytokens."""
+"""Tests for the hygiene scanner and honeytoken key rotation."""
 
 import base64
 import json
@@ -18,7 +18,7 @@ def _token(payload: dict, alg: str = "RS256") -> "object":
 
 def test_detects_email_and_missing_claims():
     now = int(time.time())
-    notes = inspect(_token({"sub": "x", "email": "ana@correo.com", "exp": now + 3600, "iat": now}))
+    notes = inspect(_token({"sub": "x", "email": "ana@mail.com", "exp": now + 3600, "iat": now}))
     codes = {n.code for n in notes}
     assert "pii_email" in codes
     assert "no_aud" in codes
@@ -47,6 +47,6 @@ def test_honey_key_rotation():
     old = honey.new_trap_key()
     h = honey.mint(old)
     new = honey.new_trap_key()
-    # con la clave nueva sola no se detecta; con ambas (rotacion) si.
+    # the new key alone does not detect it; both keys (rotation) do.
     assert honey.is_honeytoken(h.token, new) is None
     assert honey.is_honeytoken(h.token, [new, old]) == h.id

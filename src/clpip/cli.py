@@ -1,14 +1,14 @@
-"""Interfaz de linea de comandos de clpip (esqueleto).
+"""clpip command-line interface.
 
-Comandos:
-  clpip attacks                       lista las categorias de ataque disponibles
-  clpip generate --sample T [...]     genera el corpus de tokens (JSON) y lo imprime
-  clpip run --sample T -- CMD...      corre el corpus contra un comando verificador
-  clpip http  ...                     (pendiente) corre contra un endpoint propio
+Commands:
+  clpip attacks                       list the available attack categories
+  clpip generate --sample T [...]     generate the token corpus (JSON) and print it
+  clpip run --sample T -- CMD...      run the corpus against a verifier command
+  clpip http  ...                     run against your own endpoint
 
-El token de ejemplo (--sample) es un JWS valido tuyo: clpip copia su payload y
-estructura para construir las variantes maliciosas. La clave publica (--pubkey)
-hace falta para los ataques de confusion de algoritmo.
+The sample token (--sample) is a valid JWS of yours: clpip copies its payload and
+structure to build the malicious variants. The public key (--pubkey) is needed
+for the algorithm-confusion attacks.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def _load_context(args: argparse.Namespace) -> Context:
 
 
 def _read_arg_or_file(value: str) -> str:
-    """Permite pasar el token directo o como @ruta/al/archivo."""
+    """Allow passing the token directly or as @path/to/file."""
     if value.startswith("@"):
         with open(value[1:], encoding="utf-8") as fh:
             return fh.read().strip()
@@ -56,13 +56,12 @@ def _categories(args: argparse.Namespace) -> list[str] | None:
     return args.only.split(",") if getattr(args, "only", None) else None
 
 
-# --- comandos --------------------------------------------------------------
+# --- commands --------------------------------------------------------------
 
 def cmd_attacks(args: argparse.Namespace) -> int:
-    print("Categorias de ataque registradas:\n")
+    print("Registered attack categories:\n")
     for name in attacks.all_generators():
         print(f"  {name}")
-    print("\n(ver src/clpip/attacks/__init__.py para las baterias pendientes)")
     return 0
 
 
@@ -78,7 +77,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
             fh.write(out)
-        print(f"{len(cases)} casos escritos en {args.output}")
+        print(f"{len(cases)} cases written to {args.output}")
     else:
         print(out)
     return 0
@@ -88,7 +87,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     ctx = _load_context(args)
     cases = attacks.generate(ctx, _categories(args))
     if not args.command:
-        print("error: falta el comando verificador tras '--'", file=sys.stderr)
+        print("error: missing verifier command after '--'", file=sys.stderr)
         return 2
     results = run_command(cases, args.command)
     print(summarize(results))
@@ -108,7 +107,7 @@ def cmd_honey_mint(args: argparse.Namespace) -> int:
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
             json.dump(registry, fh, indent=2)
-        print(f"{len(tokens)} honeytokens escritos en {args.output}")
+        print(f"{len(tokens)} honeytokens written to {args.output}")
     for h in tokens:
         print(f"{h.id}  {h.token}")
     return 0
@@ -119,9 +118,9 @@ def cmd_honey_check(args: argparse.Namespace) -> int:
     keys = [k.strip() for k in args.trap_key.split(",") if k.strip()]
     hit = honeymod.is_honeytoken(token, keys)
     if hit:
-        print(f"ALERTA: es un honeytoken (id {hit}) — posible intrusion")
+        print(f"ALERT: this is a honeytoken (id {hit}) - possible intrusion")
         return 1
-    print("No es un honeytoken.")
+    print("Not a honeytoken.")
     return 0
 
 
@@ -136,18 +135,18 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     token = parse(_read_arg_or_file(args.sample))
     notes = inspect(token, max_lifetime_hours=args.max_lifetime_hours)
     if not notes:
-        print("Sin observaciones de higiene.")
+        print("No hygiene findings.")
         return 0
-    icon = {"high": "✗", "warn": "!", "info": "·"}
+    icon = {"high": "x", "warn": "!", "info": "."}
     for n in notes:
         print(f"  {icon[n.level]} [{n.level}] {n.code}: {n.message}")
-    # sale 1 si hay algo de nivel alto, para poder usarlo en una auditoria
+    # exit 1 if anything is high severity, so it can be used in an audit
     return 1 if worst_level(notes) == "high" else 0
 
 
 def _is_own_host(url: str) -> bool:
-    """True si la URL apunta a un host claramente propio: loopback, red
-    privada, o un dominio de prueba (localhost, *.local, *.example, *.test)."""
+    """True if the URL points to a clearly owned host: loopback, private
+    network, or a test domain (localhost, *.local, *.example, *.test)."""
     host = (urlparse(url).hostname or "").lower()
     if host in ("localhost",) or host.endswith((".local", ".example", ".test", ".localhost")):
         return True
@@ -160,13 +159,13 @@ def _is_own_host(url: str) -> bool:
 
 def cmd_http(args: argparse.Namespace) -> int:
     if not args.url.lower().startswith(("http://", "https://")):
-        print("error: --url debe empezar por http:// o https://", file=sys.stderr)
+        print("error: --url must start with http:// or https://", file=sys.stderr)
         return 2
     if not _is_own_host(args.url) and not args.i_own_this:
         print(
-            "error: ese host no parece tuyo (no es loopback ni red privada).\n"
-            "       Usa clpip solo contra sistemas tuyos o con permiso explicito.\n"
-            "       Si es tuyo, repite el comando anadiendo --i-own-this.",
+            "error: that host does not look like yours (not loopback or private).\n"
+            "       Use clpip only against systems you own or have permission for.\n"
+            "       If it is yours, repeat the command adding --i-own-this.",
             file=sys.stderr,
         )
         return 2
@@ -187,75 +186,75 @@ def cmd_http(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="clpip",
-        description="Bateria de pruebas negativas para verificadores de JWT.",
+        description="Negative test battery for JWT verifiers.",
     )
     p.add_argument("--version", action="version", version=f"clpip {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    sp = sub.add_parser("attacks", help="listar categorias de ataque")
+    sp = sub.add_parser("attacks", help="list the attack categories")
     sp.set_defaults(func=cmd_attacks)
 
     def add_common(sp_: argparse.ArgumentParser) -> None:
         sp_.add_argument("--sample", required=True,
-                         help="JWS valido de ejemplo, o @ruta a un archivo")
-        sp_.add_argument("--pubkey", help="clave publica PEM del verificador (para confusion)")
-        sp_.add_argument("--secret", help="secreto HMAC del verificador (firma baterias de claims con HS*)")
-        sp_.add_argument("--privkey", help="clave privada PEM para firmar tokens validos (baterias de claims)")
-        sp_.add_argument("--only", help="categorias separadas por coma (ej: alg_none,timing)")
+                         help="a valid sample JWS, or @path to a file")
+        sp_.add_argument("--pubkey", help="the verifier's PEM public key (for confusion)")
+        sp_.add_argument("--secret", help="the verifier's HMAC secret (signs HS* claim batteries)")
+        sp_.add_argument("--privkey", help="PEM private key to sign valid tokens (claim batteries)")
+        sp_.add_argument("--only", help="comma-separated categories (e.g. alg_none,timing)")
 
-    sp = sub.add_parser("generate", help="generar el corpus de tokens")
+    sp = sub.add_parser("generate", help="generate the token corpus")
     add_common(sp)
-    sp.add_argument("-o", "--output", help="archivo de salida JSON")
+    sp.add_argument("-o", "--output", help="JSON output file")
     sp.set_defaults(func=cmd_generate)
 
-    sp = sub.add_parser("run", help="correr el corpus contra un comando verificador")
+    sp = sub.add_parser("run", help="run the corpus against a verifier command")
     add_common(sp)
     sp.add_argument("command", nargs=argparse.REMAINDER,
-                    help="tras '--', el comando que verifica un token leido de stdin")
+                    help="after '--', the command that verifies a token read from stdin")
     sp.set_defaults(func=cmd_run)
 
-    sp = sub.add_parser("http", help="correr contra un endpoint propio")
+    sp = sub.add_parser("http", help="run against your own endpoint")
     add_common(sp)
-    sp.add_argument("--url", required=True, help="endpoint que recibe el token (PROPIO)")
-    sp.add_argument("--header", default="Authorization", help="cabecera donde va el token")
-    sp.add_argument("--prefix", default="Bearer ", help="prefijo del valor (por defecto 'Bearer ')")
+    sp.add_argument("--url", required=True, help="endpoint that receives the token (YOUR OWN)")
+    sp.add_argument("--header", default="Authorization", help="header the token goes in")
+    sp.add_argument("--prefix", default="Bearer ", help="value prefix (default 'Bearer ')")
     sp.add_argument("--reject", default="401,403",
-                    help="codigos que cuentan como rechazo correcto (coma)")
-    sp.add_argument("--timeout", type=float, default=10.0, help="timeout por peticion (s)")
+                    help="status codes that count as a correct rejection (comma)")
+    sp.add_argument("--timeout", type=float, default=10.0, help="timeout per request (s)")
     sp.add_argument("--i-own-this", action="store_true",
-                    help="confirmar que el endpoint es tuyo (para hosts no privados)")
+                    help="confirm the endpoint is yours (for non-private hosts)")
     sp.set_defaults(func=cmd_http)
 
-    # --- honeytokens (deteccion de intrusiones) ---
-    hp = sub.add_parser("honey", help="honeytokens JWT: trampas para detectar intrusiones")
+    # --- honeytokens (intrusion detection) ---
+    hp = sub.add_parser("honey", help="JWT honeytokens: traps to detect intrusions")
     hsub = hp.add_subparsers(dest="honeycmd", required=True)
 
-    h = hsub.add_parser("keygen", help="generar una clave trampa (guardala como secreto)")
+    h = hsub.add_parser("keygen", help="generate a trap key (store it as a secret)")
     h.set_defaults(func=cmd_honey_keygen)
 
-    h = hsub.add_parser("mint", help="fabricar honeytokens para plantar")
-    h.add_argument("--trap-key", required=True, help="clave trampa (de 'honey keygen')")
-    h.add_argument("--count", type=int, default=1, help="cuantos generar")
-    h.add_argument("--claims", help="JSON con claims visibles a personalizar (sub, role, iss...)")
-    h.add_argument("--lifetime-days", type=int, default=365, help="validez del señuelo en dias")
-    h.add_argument("-o", "--output", help="archivo de registro JSON (id + token)")
+    h = hsub.add_parser("mint", help="mint honeytokens to plant")
+    h.add_argument("--trap-key", required=True, help="trap key (from 'honey keygen')")
+    h.add_argument("--count", type=int, default=1, help="how many to generate")
+    h.add_argument("--claims", help="JSON of visible claims to customize (sub, role, iss...)")
+    h.add_argument("--lifetime-days", type=int, default=365, help="decoy validity in days")
+    h.add_argument("-o", "--output", help="JSON registry file (id + token)")
     h.set_defaults(func=cmd_honey_mint)
 
-    h = hsub.add_parser("check", help="¿un token es un honeytoken nuestro? (sale 1 si lo es)")
+    h = hsub.add_parser("check", help="is a token one of our honeytokens? (exits 1 if so)")
     h.add_argument("--trap-key", required=True,
-                   help="clave trampa; varias separadas por coma para rotacion")
-    h.add_argument("--sample", required=True, help="token a revisar, o @ruta a un archivo")
+                   help="trap key; several comma-separated for rotation")
+    h.add_argument("--sample", required=True, help="token to check, or @path to a file")
     h.set_defaults(func=cmd_honey_check)
 
-    # --- inspeccion de higiene del payload ---
-    sp = sub.add_parser("inspect", help="revisar la higiene del payload de un token")
-    sp.add_argument("--sample", required=True, help="token a revisar, o @ruta a un archivo")
+    # --- payload hygiene inspection ---
+    sp = sub.add_parser("inspect", help="inspect a token's payload hygiene")
+    sp.add_argument("--sample", required=True, help="token to check, or @path to a file")
     sp.add_argument("--max-lifetime-hours", type=int, default=24,
-                    help="umbral de vida util antes de avisar (horas)")
+                    help="lifetime threshold before warning (hours)")
     sp.set_defaults(func=cmd_inspect)
 
-    # --- servidor MCP (para usar clpip desde una IA) ---
-    sp = sub.add_parser("mcp", help="arrancar clpip como servidor MCP (stdio)")
+    # --- MCP server (to use clpip from an AI) ---
+    sp = sub.add_parser("mcp", help="start clpip as an MCP server (stdio)")
     sp.set_defaults(func=cmd_mcp)
 
     return p
@@ -263,7 +262,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    # argparse.REMAINDER deja un '--' inicial; lo quitamos.
+    # argparse.REMAINDER leaves a leading '--'; drop it.
     if getattr(args, "command", None) and args.command and args.command[0] == "--":
         args.command = args.command[1:]
     return args.func(args)

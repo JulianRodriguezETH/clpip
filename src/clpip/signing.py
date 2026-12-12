@@ -1,9 +1,9 @@
-"""Firmantes para las baterias de claims.
+"""Signers for the claim batteries.
 
-Para probar claims (exp, nbf, aud...) hace falta un token con FIRMA VALIDA y el
-claim manipulado: de otro modo un verificador correcto lo rechaza por la firma
-y nunca llega a revisar el claim. El usuario aporta el secreto HMAC o la clave
-privada de SU verificador para que clpip pueda firmar como lo haria su emisor.
+Testing claims (exp, nbf, aud...) needs a token with a VALID SIGNATURE and the
+tampered claim: otherwise a correct verifier rejects it on the signature and
+never gets to check the claim. The user provides their verifier's HMAC secret or
+private key so clpip can sign the way its issuer would.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives.asymmetric import padding
 
 from .token import b64url_encode, encode_segment, hmac_sign
 
-# (header, payload) -> JWS compacto con firma valida
+# (header, payload) -> compact JWS with a valid signature
 Signer = Callable[[dict, dict], str]
 
 _RSA_HASHES = {"RS256": hashes.SHA256, "RS384": hashes.SHA384, "RS512": hashes.SHA512}
@@ -33,7 +33,7 @@ def from_private_key(pem: bytes, alg: str = "RS256") -> Signer:
     key = serialization.load_pem_private_key(pem, password=None)
     hash_cls = _RSA_HASHES.get(alg)
     if hash_cls is None:
-        raise ValueError(f"algoritmo RSA no soportado para firmar: {alg}")
+        raise ValueError(f"unsupported RSA algorithm for signing: {alg}")
 
     def sign(header: dict, payload: dict) -> str:
         h = dict(header)

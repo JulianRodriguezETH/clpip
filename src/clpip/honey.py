@@ -1,14 +1,14 @@
-"""Honeytokens JWT: tokens señuelo para detectar intrusiones.
+"""JWT honeytokens: decoy tokens to detect intrusions.
 
-Un honeytoken es un JWT con aspecto de credencial valiosa, firmado con una CLAVE
-TRAMPA dedicada (nunca la clave real de tu aplicacion). Se planta donde un
-atacante husmearia (repos, logs, .env, localStorage). Ningun usuario legitimo lo
-tiene, asi que si alguien lo presenta a tu API, es una señal de intrusion.
+A honeytoken is a JWT that looks like a valuable credential, signed with a
+dedicated TRAP KEY (never your application's real key). You plant it where an
+attacker would snoop (repos, logs, .env, localStorage). No legitimate user has
+one, so if someone presents it to your API, it is a sign of intrusion.
 
-Uso en produccion: en cada peticion, ademas de tu verificacion normal, llama a
-`is_honeytoken(token, trap_key)`. Si devuelve un id, dispara tu alerta. Un
-honeytoken NO valida contra tu clave real, asi que nunca concede acceso; solo
-sirve de alarma.
+Production use: on every request, in addition to your normal verification, call
+`is_honeytoken(token, trap_key)`. If it returns an id, fire your alert. A
+honeytoken does NOT validate against your real key, so it never grants access;
+it only serves as an alarm.
 """
 
 from __future__ import annotations
@@ -22,14 +22,14 @@ from dataclasses import dataclass
 
 from .token import TokenError, b64url_decode, encode_segment, hmac_sign, parse
 
-# Claim marcador: permite distinguir un honeytoken nuestro de cualquier otro
-# token que, por accidente, se firmara con la misma clave.
+# Marker claim: lets us tell one of our honeytokens apart from any other token
+# that, by accident, happened to be signed with the same key.
 MARKER_CLAIM = "clpip_canary"
 MARKER_VALUE = "v1"
 
 
 def new_trap_key() -> str:
-    """Genera una clave trampa de alta entropia (hex). Guardala como secreto."""
+    """Generate a high-entropy trap key (hex). Store it as a secret."""
     return secrets.token_hex(32)
 
 
@@ -40,17 +40,17 @@ class Honeytoken:
 
 
 def mint(trap_key: str, template: dict | None = None, lifetime_days: int = 365) -> Honeytoken:
-    """Crea un honeytoken firmado con la clave trampa.
+    """Create a honeytoken signed with the trap key.
 
-    `template` deja personalizar los claims visibles (sub, role, iss...) para que
-    el señuelo resulte tentador. El id va en `jti` y tambien se devuelve aparte.
+    `template` lets you customize the visible claims (sub, role, iss...) so the
+    decoy looks tempting. The id goes in `jti` and is also returned separately.
     """
     honey_id = secrets.token_hex(8)
     now = int(time.time())
     payload = {
         "sub": "svc-admin",
         "role": "admin",
-        "iss": "https://auth.interno.example",
+        "iss": "https://auth.internal.example",
         **(template or {}),
         "jti": honey_id,
         "iat": now,
@@ -63,12 +63,13 @@ def mint(trap_key: str, template: dict | None = None, lifetime_days: int = 365) 
 
 
 def is_honeytoken(token: str, trap_key: str | list[str]) -> str | None:
-    """Devuelve el id del honeytoken si el token es uno nuestro; si no, None.
+    """Return the honeytoken id if the token is one of ours; otherwise None.
 
-    Comprueba, en tiempo constante, que la firma HMAC corresponde a ALGUNA de las
-    claves trampa y que lleva el claim marcador. Acepta varias claves para poder
-    ROTAR la clave sin dejar ciegos los señuelos ya plantados con la anterior. No
-    valida exp: un señuelo caducado que alguien presenta sigue siendo intrusion.
+    Checks, in constant time, that the HMAC signature matches ANY of the trap
+    keys and that it carries the marker claim. It accepts several keys so you can
+    ROTATE the key without blinding the decoys already planted with the previous
+    one. It does not validate exp: an expired decoy someone presents is still an
+    intrusion.
     """
     keys = [trap_key] if isinstance(trap_key, str) else list(trap_key)
     try:

@@ -1,7 +1,7 @@
-name: clpip (verificacion de JWT)
+name: clpip (JWT verification)
 
-# Falla el build si tu verificador acepta algun token malicioso.
-# Ajusta el comando verificador y las rutas de claves a tu proyecto.
+# Fails the build if your verifier accepts any malicious token.
+# Adjust the verifier command and key paths to your project.
 
 on:
   push:
@@ -15,12 +15,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Instalar clpip
+      - name: Install clpip
         run: pip install -e .
-      - name: Bateria negativa contra el verificador
+      - name: Negative battery against the verifier
         run: |
           clpip run \
             --sample @ci/token.txt \
             --pubkey ci/public.pem \
             --privkey ci/private.pem \
-            -- python3 ci/mi_verificador.py
+            -- python3 ci/my_verifier.py

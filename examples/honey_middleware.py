@@ -1,11 +1,11 @@
-"""Ejemplo: tripwire de honeytokens en una app Flask.
+"""Example: honeytoken tripwire in a Flask app.
 
-En cada peticion, ademas de tu verificacion normal, revisa si el token es un
-honeytoken. Si lo es, registra la alerta con IP y hora y responde 403. Un
-honeytoken nunca concede acceso: solo sirve de alarma.
+On every request, in addition to your normal verification, check whether the
+token is a honeytoken. If it is, log the alert with IP and time and respond 403.
+A honeytoken never grants access: it is only an alarm.
 
-La clave trampa se lee de la variable de entorno CLPIP_TRAP_KEY (generala con
-'clpip honey keygen' y guardala como secreto; nunca la pongas en el codigo).
+The trap key is read from the CLPIP_TRAP_KEY environment variable (generate it
+with 'clpip honey keygen' and store it as a secret; never put it in the code).
 """
 
 import logging
@@ -33,17 +33,17 @@ def honeytoken_tripwire():
     hit = is_honeytoken(token, TRAP_KEY)
     if hit:
         log.warning(
-            "HONEYTOKEN usado id=%s ip=%s ua=%r path=%s",
+            "HONEYTOKEN used id=%s ip=%s ua=%r path=%s",
             hit, request.remote_addr, request.headers.get("User-Agent", ""), request.path,
         )
-        # Aqui conectarias tu alerta real: Slack, SIEM, PagerDuty...
+        # Wire your real alert here: Slack, SIEM, PagerDuty...
         return jsonify({"error": "unauthorized"}), 403
     return None
 
 
-@app.route("/perfil")
-def perfil():
-    # Tu verificacion normal (contra la clave REAL) iria aqui.
+@app.route("/profile")
+def profile():
+    # Your normal verification (against the REAL key) would go here.
     return jsonify({"ok": True})
 
 

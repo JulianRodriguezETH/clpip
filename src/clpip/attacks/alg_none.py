@@ -1,9 +1,9 @@
-"""Ataque: algoritmo 'none'.
+"""Attack: 'none' algorithm.
 
-Un verificador correcto nunca debe aceptar un token cuyo header declara que no
-tiene firma. La trampa clasica es que la comprobacion de 'none' sea literal y no
-contemple variantes de mayusculas (nOnE, NONE, None), por lo que se prueban
-todas. Cada caso lleva el payload del token de ejemplo pero sin firma valida.
+A correct verifier must never accept a token whose header declares it has no
+signature. The classic trap is that the 'none' check is literal and does not
+consider case variants (nOnE, NONE, None), so all of them are tried. Each case
+carries the sample token's payload but without a valid signature.
 """
 
 from __future__ import annotations
@@ -26,19 +26,19 @@ def generate(ctx: Context) -> list[Case]:
     for variant in _NONE_VARIANTS:
         header = dict(ctx.sample.header)
         header["alg"] = variant
-        # Variante A: sin tercer segmento de firma (firma vacia).
+        # Variant A: no third signature segment (empty signature).
         cases.append(Case(
             category="alg_none",
             name=f"alg_none/empty_sig_{variant}",
             token=_unsigned(header, payload_b64, ""),
-            description=f"alg='{variant}' con firma vacia",
+            description=f"alg='{variant}' with an empty signature",
         ))
-        # Variante B: con una firma basura, por si el verificador exige
-        # que el tercer segmento exista pero no revisa el algoritmo.
+        # Variant B: with a garbage signature, in case the verifier requires
+        # the third segment to exist but does not check the algorithm.
         cases.append(Case(
             category="alg_none",
             name=f"alg_none/garbage_sig_{variant}",
             token=_unsigned(header, payload_b64, "ZGVhZGJlZWY"),
-            description=f"alg='{variant}' con firma basura",
+            description=f"alg='{variant}' with a garbage signature",
         ))
     return cases

@@ -6,7 +6,7 @@ __pycache__/
 build/
 dist/
 
-# Nunca subas claves ni corpus generados con tokens reales
+# Never commit keys or corpora generated with real tokens
 *.pem
 *.key
 corpus*.json

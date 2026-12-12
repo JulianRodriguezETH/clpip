@@ -1,8 +1,8 @@
-"""Ejecuta los casos contra un verificador y acumula resultados.
+"""Runs the cases against a verifier and collects results.
 
-Un verificador es cualquier cosa que, dado un token, diga 'aceptado' o
-'rechazado'. clpip espera que TODO caso malicioso sea RECHAZADO; un caso
-aceptado es un hallazgo (FAIL).
+A verifier is anything that, given a token, says 'accepted' or 'rejected'. clpip
+expects EVERY malicious case to be REJECTED; an accepted case is a finding
+(FAIL).
 """
 
 from __future__ import annotations
@@ -15,19 +15,19 @@ from typing import Callable
 
 from .attacks.base import Case
 
-# Un verificador en proceso: recibe el token, devuelve True si lo ACEPTA.
+# An in-process verifier: receives the token, returns True if it ACCEPTS it.
 Verifier = Callable[[str], bool]
 
 
 @dataclass
 class Result:
     case: Case
-    accepted: bool          # True = el verificador acepto el token
-    error: str = ""         # si la ejecucion fallo por otra razon
+    accepted: bool          # True = the verifier accepted the token
+    error: str = ""         # if the run failed for another reason
 
     @property
     def failed(self) -> bool:
-        # Hallazgo: un token malicioso fue aceptado.
+        # Finding: a malicious token was accepted.
         return self.accepted
 
 
@@ -37,18 +37,18 @@ def run_in_process(cases: list[Case], verify: Verifier) -> list[Result]:
         try:
             accepted = verify(case.token)
             results.append(Result(case=case, accepted=accepted))
-        except Exception as exc:  # noqa: BLE001 — cualquier excepcion = rechazo
-            # Que el verificador lance una excepcion cuenta como rechazo correcto.
+        except Exception as exc:  # noqa: BLE001 - any exception = rejection
+            # The verifier raising an exception counts as a correct rejection.
             results.append(Result(case=case, accepted=False, error=str(exc)))
     return results
 
 
 def run_command(cases: list[Case], command: list[str], timeout: float = 10.0) -> list[Result]:
-    """Modo comando: ejecuta un comando por token.
+    """Command mode: run a command per token.
 
-    Convencion: el token se pasa por stdin. Codigo de salida 0 = el verificador
-    ACEPTO el token; cualquier otro = lo rechazo. El atacante nunca ve el token
-    de nadie mas: esto corre contra el verificador propio del usuario.
+    Convention: the token is passed on stdin. Exit code 0 = the verifier ACCEPTED
+    the token; anything else = it rejected it. The attacker never sees anyone
+    else's token: this runs against the user's own verifier.
     """
     results: list[Result] = []
     for case in cases:
@@ -75,11 +75,11 @@ def run_http(
     timeout: float = 10.0,
     reject_statuses: tuple[int, ...] = (401, 403),
 ) -> list[Result]:
-    """Modo HTTP: envia cada token a un endpoint PROPIO.
+    """HTTP mode: send each token to YOUR OWN endpoint.
 
-    Convencion: el endpoint debe RECHAZAR el token con 401/403 (configurable).
-    Un 2xx significa que lo acepto -> hallazgo. El llamador debe validar antes
-    que la URL sea del usuario (ver cli._ensure_own_host).
+    Convention: the endpoint must REJECT the token with 401/403 (configurable).
+    A 2xx means it accepted it -> a finding. The caller must first validate that
+    the URL is the user's (see cli._is_own_host).
     """
     results: list[Result] = []
     for case in cases:
@@ -89,7 +89,7 @@ def run_http(
                 status = resp.status
         except urllib.error.HTTPError as exc:
             status = exc.code
-        except Exception as exc:  # noqa: BLE001 — red caida, DNS, etc.
+        except Exception as exc:  # noqa: BLE001 - network down, DNS, etc.
             results.append(Result(case=case, accepted=False, error=str(exc)))
             continue
         accepted = status not in reject_statuses and 200 <= status < 300

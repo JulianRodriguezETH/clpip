@@ -1,7 +1,7 @@
-"""Ataque: ventana temporal (exp / nbf / iat correctamente tipados).
+"""Attack: time window (exp / nbf / iat correctly typed).
 
-Tokens con firma valida pero fuera de su ventana de validez, para comprobar que
-el verificador aplica las comprobaciones de tiempo. Requiere firmante.
+Validly signed tokens that are outside their validity window, to check that the
+verifier applies the time checks. Requires a signer.
 """
 
 from __future__ import annotations
@@ -19,10 +19,10 @@ def generate(ctx: Context) -> list[Case]:
     now = int(time.time())
     base = dict(ctx.sample.payload)
     specs = [
-        ("expired", {"exp": now - 3600}, "token expirado hace 1h"),
-        ("nbf_future", {"nbf": now + 3600, "exp": now + 7200}, "nbf 1h en el futuro"),
-        ("no_exp", {}, "sin exp (si tu politica exige exp)"),
-        ("iat_future", {"iat": now + 3600, "exp": now + 7200}, "iat en el futuro"),
+        ("expired", {"exp": now - 3600}, "token expired 1h ago"),
+        ("nbf_future", {"nbf": now + 3600, "exp": now + 7200}, "nbf 1h in the future"),
+        ("no_exp", {}, "no exp (if your policy requires exp)"),
+        ("iat_future", {"iat": now + 3600, "exp": now + 7200}, "iat in the future"),
     ]
 
     cases: list[Case] = []

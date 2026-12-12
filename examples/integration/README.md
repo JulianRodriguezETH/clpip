@@ -1,45 +1,44 @@
-# Prueba de integración contra PyJWT real
+# Integration test against real PyJWT
 
-Demuestra clpip corriendo contra una librería real, no contra un verificador de
-juguete. Compara una versión vulnerable y una parcheada de PyJWT usando el mismo
-verificador descuidado (`verifier_sloppy.py`): acepta RS256 y HS256 con la misma
-clave y no comprueba `exp` ni `aud`.
+Shows clpip running against a real library, not a toy verifier. It compares a
+vulnerable and a patched version of PyJWT using the same sloppy verifier
+(`verifier_sloppy.py`): it accepts RS256 and HS256 with the same key and does not
+check `exp` or `aud`.
 
-## Montarla
+## Set up
 
 ```bash
 python3 -m venv /tmp/vuln_env
 /tmp/vuln_env/bin/pip install "pyjwt==2.12.1" "cryptography>=42"
-# genera /tmp/jwtdemo_*.pem y /tmp/jwtdemo_sample.txt con setup_keys.py
+# generates /tmp/jwtdemo_*.pem and /tmp/jwtdemo_sample.txt with setup_keys.py
 python3 examples/integration/setup_keys.py
 ```
 
-## Correr
+## Run
 
 ```bash
-# contra PyJWT 2.12.1 (vulnerable)
+# against PyJWT 2.12.1 (vulnerable)
 clpip run --sample @/tmp/jwtdemo_sample.txt --pubkey /tmp/jwtdemo_pub.pem \
   --privkey /tmp/jwtdemo_priv.pem \
   -- /tmp/vuln_env/bin/python examples/integration/verifier_sloppy.py
 
-# contra la versión del sistema (parcheada)
+# against the system version (patched)
 clpip run --sample @/tmp/jwtdemo_sample.txt --pubkey /tmp/jwtdemo_pub.pem \
   --privkey /tmp/jwtdemo_priv.pem \
   -- python3 examples/integration/verifier_sloppy.py
 ```
 
-## Qué enseña (resultado honesto)
+## What it shows (the honest result)
 
-- **Confusión de algoritmo por PEM/DER**: PyJWT 2.12.1 la **rechaza** gracias a
-  su guard anti-confusión (CVE-2022-29217). Por ese camino la librería está
-  endurecida. El CVE-2026-48526 se dispara por el camino de `PyJWK`/`PyJWKClient`
-  (claves en formato JWK), que es otra configuración del verificador y no la que
-  prueba este ejemplo.
-- **Validación de claims**: el verificador descuidado acepta tokens expirados,
-  sin `exp` y con `aud`/`iss` equivocados — en **ambas** versiones de PyJWT.
-  clpip lo detecta y falla el build. Aquí es donde ocurren la mayoría de los
-  incidentes reales: no en romper la cripto, sino en configurar mal la librería.
+- **PEM/DER algorithm confusion**: PyJWT 2.12.1 **rejects** it thanks to its
+  anti-confusion guard (CVE-2022-29217). On that path the library is hardened.
+  CVE-2026-48526 triggers on the `PyJWK`/`PyJWKClient` path (JWK-format keys),
+  which is a different verifier configuration and not the one this example tests.
+- **Claim validation**: the sloppy verifier accepts expired tokens, tokens with
+  no `exp` and tokens with the wrong `aud`/`iss` - in **both** PyJWT versions.
+  clpip detects it and fails the build. This is where most real incidents
+  happen: not in breaking the crypto, but in misconfiguring the library.
 
-Conclusión: el valor de clpip no es romper una librería, sino detectar cómo la
-configuras mal. Las variantes DER y de mutación de la batería `alg_confusion`
-sí atrapan a verificadores hechos a mano que no llevan guard.
+Conclusion: clpip's value is not breaking a library, but detecting how you
+misconfigure it. The DER and mutation variants of the `alg_confusion` battery do
+catch hand-rolled verifiers that have no guard.

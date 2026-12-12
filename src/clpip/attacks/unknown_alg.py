@@ -1,8 +1,8 @@
-"""Ataque: valores de 'alg' desconocidos o malformados.
+"""Attack: unknown or malformed 'alg' values.
 
-Un verificador debe aceptar solo los algoritmos que espera y rechazar cualquier
-otro valor. Se prueban variantes inventadas, con espacios y con mayusculas
-cambiadas, cada una con una firma basura. No necesita secreto ni clave.
+A verifier should accept only the algorithms it expects and reject any other
+value. Invented variants, with spaces and changed case, are tried, each with a
+garbage signature. It needs no secret or key.
 """
 
 from __future__ import annotations
@@ -26,6 +26,6 @@ def generate(ctx: Context) -> list[Case]:
             category="unknown_alg",
             name=f"unknown_alg/{label}",
             token=token,
-            description=f"alg desconocido: {alg!r}",
+            description=f"unknown alg: {alg!r}",
         ))
     return cases

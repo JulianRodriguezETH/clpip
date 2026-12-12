@@ -1,10 +1,11 @@
-"""Servidor HTTP de demo para clpip (solo loopback).
+"""Demo HTTP server for clpip (loopback only).
 
-Valida el token del header Authorization: Bearer y responde 200 si lo acepta o
-401 si lo rechaza. El modo se elige con la variable de entorno CLPIP_DEMO_MODE:
-'safe' (por defecto) usa la validacion correcta; 'vulnerable' omite exp y aud.
+Validates the Authorization: Bearer token and responds 200 if it accepts it or
+401 if it rejects it. The mode is chosen with the CLPIP_DEMO_MODE environment
+variable: 'safe' (default) uses correct validation; 'vulnerable' skips exp and
+aud.
 
-Uso:  python3 examples/demo_http_server.py 8099
+Usage:  python3 examples/demo_http_server.py 8099
 """
 
 import os
@@ -14,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import jwt  # pyjwt
 
 PUB_PEM = open("/tmp/jwtdemo_pub.pem", "rb").read()
-AUDIENCIA = "api://miapp"
+AUDIENCE = "api://myapp"
 MODE = os.environ.get("CLPIP_DEMO_MODE", "safe")
 
 
@@ -25,7 +26,7 @@ def accepts(token: str) -> bool:
                        options={"verify_exp": False, "verify_aud": False})
         else:
             jwt.decode(token, PUB_PEM, algorithms=["RS256"],
-                       audience=AUDIENCIA, options={"require": ["exp"]})
+                       audience=AUDIENCE, options={"require": ["exp"]})
         return True
     except Exception:
         return False
@@ -40,7 +41,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b"ok" if ok else b"unauthorized")
 
-    def log_message(self, *args):  # silencio
+    def log_message(self, *args):  # quiet
         pass
 
 

@@ -1,7 +1,7 @@
-"""Verificador CORRECTO (solo para el demo de clpip).
+"""CORRECT verifier (for the clpip demo only).
 
-Fija RS256 y la clave publica, exige exp y comprueba la audiencia esperada.
-Lee un token de stdin; sale 0 si lo acepta, 1 si lo rechaza.
+Pins RS256 and the public key, requires exp and checks the expected audience.
+Reads a token from stdin; exits 0 if it accepts it, 1 if it rejects it.
 """
 
 import sys
@@ -9,7 +9,7 @@ import sys
 import jwt  # pyjwt
 
 PUB_PEM = open("/tmp/jwtdemo_pub.pem", "rb").read()
-AUDIENCIA = "api://miapp"
+AUDIENCE = "api://myapp"
 
 
 def main() -> int:
@@ -18,9 +18,9 @@ def main() -> int:
         jwt.decode(
             token,
             PUB_PEM,
-            algorithms=["RS256"],          # algoritmo FIJADO, no tomado del header
-            audience=AUDIENCIA,            # debe coincidir el aud
-            options={"require": ["exp"]},  # exp obligatorio
+            algorithms=["RS256"],          # PINNED algorithm, not taken from the header
+            audience=AUDIENCE,             # aud must match
+            options={"require": ["exp"]},  # exp required
         )
         return 0
     except Exception:

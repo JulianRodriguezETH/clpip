@@ -2,26 +2,26 @@
 
 ## 0.1.0
 
-Primera versión. Tres capas:
+First release. Three layers:
 
-### Batería de pruebas negativas (CI)
-- 8 baterías: `alg_none`, `alg_confusion`, `empty_key`, `unknown_alg`,
+### Negative test battery (CI)
+- 8 batteries: `alg_none`, `alg_confusion`, `empty_key`, `unknown_alg`,
   `claim_types`, `timing`, `audience`, `header_inject`.
-- Tres modos: corpus (JSON), comando (código de salida) y HTTP (contra endpoint
-  propio, con salvaguarda de host).
-- Firmante para las baterías de claims (`--privkey` RS256 / `--secret` HS256).
+- Three modes: corpus (JSON), command (exit code) and HTTP (against your own
+  endpoint, with a host safeguard).
+- Signer for the claim batteries (`--privkey` RS256 / `--secret` HS256).
 
-### Honeytokens (detección en producción)
-- `honey keygen`, `honey mint`, `honey check` (con rotación de claves).
-- Función `is_honeytoken()` y ejemplo de middleware Flask.
+### Honeytokens (production detection)
+- `honey keygen`, `honey mint`, `honey check` (with key rotation).
+- `is_honeytoken()` function and a Flask middleware example.
 
-### Inspección de higiene (auditoría en producción)
-- `inspect`: datos personales en el payload, vida útil excesiva, falta de
-  `exp`/`aud`/`iss`, algoritmos débiles.
+### Hygiene inspection (production audit)
+- `inspect`: personal data in the payload, excessive lifetime, missing
+  `exp`/`aud`/`iss`, weak algorithms.
 
-### Servidor MCP
-- `clpip mcp`: expone inspect, decode, generate_corpus y honeytokens como
-  herramientas MCP (JSON-RPC por stdio, sin dependencias extra).
+### MCP server
+- `clpip mcp`: exposes inspect, decode, generate_corpus and honeytokens as MCP
+  tools (JSON-RPC over stdio, no extra dependencies).
 
 ### Extras
-- Workflow de GitHub Actions y prueba de integración contra PyJWT real.
+- GitHub Actions workflow and an integration test against real PyJWT.

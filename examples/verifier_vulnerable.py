@@ -1,7 +1,7 @@
-"""Verificador VULNERABLE a proposito (solo para el demo de clpip).
+"""Deliberately VULNERABLE verifier (for the clpip demo only).
 
-Comete varios errores clasicos a la vez. Lee un token de stdin; sale 0 si lo
-ACEPTA, 1 si lo rechaza. NO usar como ejemplo de codigo correcto.
+It makes several classic mistakes at once. Reads a token from stdin; exits 0 if
+it ACCEPTS it, 1 if it rejects it. Do NOT use as an example of correct code.
 """
 
 import base64
@@ -29,18 +29,18 @@ def main() -> int:
 
     alg = header.get("alg", "")
 
-    # ERROR 1: confia en 'none' sin normalizar mayusculas.
+    # BUG 1: trusts 'none' without normalizing case.
     if alg.lower() == "none":
         return 0
 
-    # ERROR 2: para HS*, usa la clave PUBLICA como secreto HMAC.
+    # BUG 2: for HS*, uses the PUBLIC key as the HMAC secret.
     if alg in ("HS256", "HS384", "HS512"):
         hash_fn = {"HS256": hashlib.sha256, "HS384": hashlib.sha384,
                    "HS512": hashlib.sha512}[alg]
         expected = hmac.new(PUB_PEM, f"{h_b64}.{p_b64}".encode(), hash_fn).digest()
         return 0 if hmac.compare_digest(expected, b64d(s_b64)) else 1
 
-    # ERROR 3: verifica RS256 bien, pero NO comprueba exp, nbf ni aud.
+    # BUG 3: verifies RS256 correctly, but does NOT check exp, nbf or aud.
     if alg == "RS256":
         try:
             jwt.decode(

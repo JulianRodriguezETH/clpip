@@ -1,8 +1,8 @@
-"""Ataque: destinatario y emisor (aud / iss).
+"""Attack: audience and issuer (aud / iss).
 
-Un token legitimo para OTRO servicio no debe valer en el tuyo. Se firman tokens
-validos con aud/iss equivocados o ausentes para comprobar que tu verificador los
-rechaza. Requiere firmante.
+A token legitimately issued for ANOTHER service must not be valid in yours.
+Validly signed tokens with wrong or missing aud/iss are built to check that your
+verifier rejects them. Requires a signer.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import time
 
 from .base import Case, Context, register
 
-_OTHER = "https://otro-servicio.example"
+_OTHER = "https://other-service.example"
 
 
 @register("audience")
@@ -22,9 +22,9 @@ def generate(ctx: Context) -> list[Case]:
     now = int(time.time())
     base = dict(ctx.sample.payload)
     specs = [
-        ("wrong_aud", {"aud": _OTHER, "exp": now + 3600}, "aud de otro servicio"),
-        ("missing_aud", {"exp": now + 3600}, "sin aud"),
-        ("wrong_iss", {"iss": _OTHER, "exp": now + 3600}, "iss incorrecto"),
+        ("wrong_aud", {"aud": _OTHER, "exp": now + 3600}, "aud of another service"),
+        ("missing_aud", {"exp": now + 3600}, "no aud"),
+        ("wrong_iss", {"iss": _OTHER, "exp": now + 3600}, "wrong iss"),
     ]
 
     cases: list[Case] = []

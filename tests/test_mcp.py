@@ -1,4 +1,4 @@
-"""Pruebas del servidor MCP."""
+"""MCP server tests."""
 
 import base64
 import json
