@@ -28,10 +28,40 @@ jobs:
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      id-token: write          # requerido por trusted publishing (OIDC, sin tokens)
+      id-token: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build the Claude Desktop extension (.mcpb)
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          npm install -g @anthropic-ai/mcpb
+          python3 -c "import json; p='extension/manifest.json'; d=json.load(open(p)); d['version']='$VERSION'; json.dump(d, open(p,'w'), indent=2)"
+          mcpb pack extension "clpip-$VERSION.mcpb"
+      - name: Create the GitHub Release (wheel, sdist and .mcpb)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --notes "clpip $GITHUB_REF_NAME. Install with pip install clpip, or double-click the .mcpb to add clpip to Claude Desktop. See CHANGELOG.md." \
+            dist/* "clpip-$VERSION.mcpb"

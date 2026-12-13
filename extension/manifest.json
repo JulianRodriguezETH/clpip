@@ -1,0 +1,37 @@
+{
+  "manifest_version": "0.2",
+  "name": "clpip",
+  "display_name": "clpip — JWT security",
+  "version": "0.1.2",
+  "description": "Defensive JWT tools inside Claude: payload hygiene inspection, honeytoken detection, token decoding and attack-corpus generation.",
+  "author": {
+    "name": "Julian Rodriguez (Aeis)",
+    "url": "https://github.com/JulianRodriguezETH/clpip"
+  },
+  "homepage": "https://github.com/JulianRodriguezETH/clpip",
+  "documentation": "https://github.com/JulianRodriguezETH/clpip#mcp-server-use-clpip-from-an-ai",
+  "icon": "icon.png",
+  "server": {
+    "type": "python",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "${user_config.python_path}",
+      "args": ["${__dirname}/server/main.py"]
+    }
+  },
+  "tools": [
+    { "name": "clpip_inspect", "description": "Audit a JWT payload's hygiene (personal data, lifetime, aud/exp/iss)." },
+    { "name": "clpip_decode", "description": "Decode a JWT's header and payload without verifying." },
+    { "name": "clpip_honey_check", "description": "Check whether a token is one of your honeytokens (intrusion signal)." },
+    { "name": "clpip_honey_mint", "description": "Mint decoy honeytokens." },
+    { "name": "clpip_generate_corpus", "description": "Generate the negative-test token corpus." }
+  ],
+  "user_config": {
+    "python_path": {
+      "type": "string",
+      "title": "Python with clpip installed",
+      "description": "Absolute path to a Python 3.10+ that has clpip installed (pip install clpip). Example: /Users/you/.clpip-venv/bin/python",
+      "required": true
+    }
+  }
+}
