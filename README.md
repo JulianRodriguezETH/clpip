@@ -1,6 +1,13 @@
-<p align="center"><img src="assets/pip-3d.webp" alt="Pip, the clpip mascot (3D)" width="300"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/JulianRodriguezETH/clpip/main/assets/pip-3d.webp" alt="Pip, the clpip mascot (3D)" width="300"></p>
 
 # clpip
+
+<p align="center">
+  <a href="https://pypi.org/project/clpip/"><img src="https://img.shields.io/pypi/v/clpip.svg" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/clpip/"><img src="https://img.shields.io/pypi/pyversions/clpip.svg" alt="Python versions"></a>
+  <a href="https://github.com/JulianRodriguezETH/clpip/actions/workflows/clpip.yml"><img src="https://github.com/JulianRodriguezETH/clpip/actions/workflows/clpip.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/JulianRodriguezETH/clpip/blob/main/LICENSE"><img src="https://img.shields.io/pypi/l/clpip.svg" alt="License: MIT"></a>
+</p>
 
 
 A **negative** test battery for JWT verifiers. You give it your public key (or
