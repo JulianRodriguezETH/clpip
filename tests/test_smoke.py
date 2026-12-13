@@ -45,6 +45,22 @@ def test_claim_batteries_run_with_signer():
     assert attacks.generate(ctx, ["audience"])
 
 
+def test_sig_tamper_runs_without_signer():
+    ctx = Context(sample=parse(_sample()))
+    cases = attacks.generate(ctx, ["sig_tamper"])
+    assert cases  # works with just a sample token, no signer needed
+    names = {c.name for c in cases}
+    assert "sig_tamper/stripped" in names
+    prefix = _sample().rsplit(".", 1)[0]
+    # every case keeps the header/payload and only touches the signature segment
+    for c in cases:
+        assert c.token.rsplit(".", 1)[0] == prefix
+    # the stripped case drops the signature; the bit flip changes it
+    by_name = {c.name: c.token for c in cases}
+    assert by_name["sig_tamper/stripped"] == prefix + "."
+    assert by_name["sig_tamper/flipped_bit"] != _sample()
+
+
 def test_http_own_host_guard():
     from clpip.cli import _is_own_host
     assert _is_own_host("http://127.0.0.1:8080/x")

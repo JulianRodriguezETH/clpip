@@ -13,5 +13,6 @@ from . import claim_types       # noqa: F401  wrong types in exp/nbf
 from . import timing            # noqa: F401  time window
 from . import audience          # noqa: F401  aud / iss
 from . import header_inject      # noqa: F401  kid / jwk / jku / x5u
+from . import sig_tamper        # noqa: F401  signature tampering
 
 from .base import Case, Context, all_generators, generate  # noqa: E402,F401

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- New battery `sig_tamper`: alters only the signature of the valid sample
+  (bit flip, truncation, null bytes, extra byte, or fully stripped) to check
+  that the verifier verifies the signature cryptographically, not just parses
+  the token. Needs no key or signer, so it always runs.
+- Nine batteries in total.
+
+
 ## 0.1.0
 
 First release. Three layers:

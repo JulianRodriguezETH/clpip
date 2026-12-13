@@ -24,7 +24,7 @@ clpip has two sides: the **test battery** (below), used in CI, and the
 **honeytokens** (see *Honeytokens*), a detection layer that runs every day in
 production.
 
-> Status: **working**. Interface and engine complete, all eight batteries and
+> Status: **working**. Interface and engine complete, all nine batteries and
 > the three modes (corpus, command, HTTP) operational.
 
 ## Install
@@ -88,6 +88,7 @@ valid rejection codes with `--reject` (default `401,403`).
 | `timing` | expired, future `nbf`, missing `exp`, future `iat` | yes |
 | `audience` | `aud`/`iss` missing or from another service | yes |
 | `header_inject` | `kid` with paths/SQL, attacker key in `jwk`/`jku`/`x5u` | — |
+| `sig_tamper` | valid signature bit-flipped, truncated, zeroed or stripped | — |
 
 ## CI example (GitHub Actions)
 
