@@ -24,7 +24,7 @@ clpip has two sides: the **test battery** (below), used in CI, and the
 **honeytokens** (see *Honeytokens*), a detection layer that runs every day in
 production.
 
-> Status: **working**. Interface and engine complete, all nine batteries and
+> Status: **working**. Interface and engine complete, all ten batteries and
 > the three modes (corpus, command, HTTP) operational.
 
 ## Install
@@ -49,7 +49,7 @@ clpip run --sample @token.txt --pubkey public.pem --privkey private.pem -- pytho
 
 `--sample` accepts the token directly or as `@file`. `--pubkey` is needed for the
 algorithm-confusion battery. The claim batteries (`timing`, `audience`,
-`claim_types`) need to **sign** valid tokens: give them your issuer's `--privkey`
+`claim_types`, `crit`) need to **sign** valid tokens: give them your issuer's `--privkey`
 (RS256) or `--secret` (HS256); without it, those batteries skip themselves.
 `--only timing,audience` limits which batteries run.
 
@@ -89,6 +89,7 @@ valid rejection codes with `--reject` (default `401,403`).
 | `audience` | `aud`/`iss` missing or from another service | yes |
 | `header_inject` | `kid` with paths/SQL, attacker key in `jwk`/`jku`/`x5u` | — |
 | `sig_tamper` | valid signature bit-flipped, truncated, zeroed or stripped | — |
+| `crit` | `crit` header the verifier must reject: unknown, empty, standard, `b64` | yes |
 
 ## CI example (GitHub Actions)
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- New battery `crit`: validly-signed tokens whose `crit` (critical) header must
+  make a correct verifier reject them per RFC 7515 (unknown extension, empty
+  `crit`, a registered header in `crit`, a declared param that is absent, and
+  RFC 7797 `b64: false`). Catches verifiers that ignore `crit`. Needs a signer.
+- Ten batteries in total.
+
+
 ## 0.1.1
 
 - New battery `sig_tamper`: alters only the signature of the valid sample

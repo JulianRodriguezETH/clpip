@@ -35,7 +35,7 @@ def test_alg_confusion_needs_pubkey():
 
 def test_claim_batteries_skip_without_signer():
     ctx = Context(sample=parse(_sample()), sign=None)
-    for cat in ("timing", "audience", "claim_types"):
+    for cat in ("timing", "audience", "claim_types", "crit"):
         assert attacks.generate(ctx, [cat]) == []
 
 
@@ -43,6 +43,7 @@ def test_claim_batteries_run_with_signer():
     ctx = Context(sample=parse(_sample()), sign=lambda h, p: build(h, p, b"sig"))
     assert attacks.generate(ctx, ["timing"])
     assert attacks.generate(ctx, ["audience"])
+    assert attacks.generate(ctx, ["crit"])
 
 
 def test_sig_tamper_runs_without_signer():
